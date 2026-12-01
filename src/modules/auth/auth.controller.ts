@@ -7,7 +7,7 @@ const createdUser = async (req: Request, res: Response) => {
   try {
     const { name, email, password, role } = req.body;
     const payload: SignupInput = { name, email, password, role };
-    // Validation
+
     if (!name || !email || !password || !role) {
       return sendResponse(res, {
         statusCode: 400,
@@ -39,7 +39,7 @@ const createdUser = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
-    // duplicate email
+
     if (error.code === "23505") {
       return sendResponse(res, {
         statusCode: 409,
@@ -51,7 +51,6 @@ const createdUser = async (req: Request, res: Response) => {
       statusCode: 500,
       success: false,
       message: error?.message,
-      //  errors?: { field: string; message: string }[];
       errors: [{ field: "unknown", message: error?.message }],
     });
   }

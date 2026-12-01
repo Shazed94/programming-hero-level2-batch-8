@@ -7,11 +7,8 @@ import type { Role } from "../types";
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      //* Check if token exists (accepts "Bearer <token>" or the raw token)
       const header = req.headers.authorization;
-      console.log("headerrrrrrrrrrrrrrrrrrrrrrrrrrr" , header)
-     const token = req.headers.authorization?.split(" ")[1];
-      console.log("token" , token)
+      const token = req.headers.authorization?.split(" ")[1];
 
       if (!token) {
         return res.status(401).json({
@@ -21,7 +18,9 @@ const auth = (...roles: Role[]) => {
       }
 
       const decode = jwt.verify(token, config.jwt_secret) as JwtPayload;
-      const user = await pool.query(`SELECT id, role FROM users WHERE id=$1`, [decode.id]);
+      const user = await pool.query(`SELECT id, role FROM users WHERE id=$1`, [
+        decode.id,
+      ]);
 
       if (user.rowCount === 0) {
         return res.status(404).json({

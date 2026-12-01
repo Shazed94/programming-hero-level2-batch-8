@@ -1,23 +1,14 @@
-import type { z } from "zod";
 import { pool } from "../../config/db";
 import type { IBooking } from "../../types";
 import AppError from "../../utils/AppError";
-import type { createBookingSchema } from "./booking.validation";
+import type { CreatePayload } from "./booking.validation";
 
-
-type CreatePayload = z.infer<typeof createBookingSchema>;
-
-const createBookingIntoDB = async (
-  payload: CreatePayload,
-  userId: number
-) => {
+const createBookingIntoDB = async (payload: CreatePayload, userId: number) => {
   const { event_id, tickets_booked } = payload;
 
-
-  const eventResult = await pool.query(
-    `SELECT * FROM events WHERE id = $1`,
-    [event_id]
-  );
+  const eventResult = await pool.query(`SELECT * FROM events WHERE id = $1`, [
+    event_id,
+  ]);
 
   const event = eventResult.rows[0];
 
@@ -35,27 +26,24 @@ const createBookingIntoDB = async (
     throw new AppError(400, "Insufficient available seats");
   }
 
- 
   await pool.query(
     `UPDATE events
      SET available_seats = available_seats - $1,
          updated_at = NOW()
      WHERE id = $2`,
-    [tickets_booked, event_id]
+    [tickets_booked, event_id],
   );
 
- 
   const result = await pool.query<IBooking>(
     `INSERT INTO bookings
      (event_id, attendee_id, tickets_booked, total_price, status)
      VALUES ($1, $2, $3, $4, 'confirmed')
      RETURNING *`,
-    [event_id, userId, tickets_booked, event.price * tickets_booked]
+    [event_id, userId, tickets_booked, event.price * tickets_booked],
   );
 
   return result.rows[0];
 };
-
 
 const getUserBookingsFromDB = async (userId: number) => {
   const result = await pool.query(
@@ -121,9 +109,11 @@ const cancelBookingInDB = async (bookingId: number, userId: number) => {
   if (booking.status === "cancelled") {
     throw new AppError(409, "Booking is already cancelled");
   }
-  throw new AppError(400, "Cannot cancel a booking for an event that has already started");
+  throw new AppError(
+    400,
+    "Cannot cancel a booking for an event that has already started",
+  );
 };
-
 
 export const bookingService = {
   createBookingIntoDB,

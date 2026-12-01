@@ -9,7 +9,7 @@ const createBooking = async (req: Request, res: Response) => {
   const payload = validate(createBookingSchema, req.body);
   const booking = await bookingService.createBookingIntoDB(
     payload,
-    req.user!.id,
+    req.user?.id,
   );
   if (!booking) {
     throw new AppError(404, "Booking not found");

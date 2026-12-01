@@ -10,3 +10,5 @@ export const createBookingSchema = z.object({
     .int("Must be an integer")
     .positive("Must be greater than 0"),
 });
+
+export type CreatePayload = z.infer<typeof createBookingSchema>;

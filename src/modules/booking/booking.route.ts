@@ -5,8 +5,20 @@ import { bookingController } from "./booking.controller";
 
 const router = Router();
 
-router.post("/", auth(USER_ROLE.attendee, USER_ROLE.organizer), bookingController.createBooking);
-router.get("/", auth(USER_ROLE.attendee, USER_ROLE.organizer), bookingController.getUserBookings);
-router.patch("/:id/cancel", auth(USER_ROLE.attendee, USER_ROLE.organizer), bookingController.cancelBooking);
+router.post(
+  "/",
+  auth(USER_ROLE.attendee, USER_ROLE.organizer),
+  bookingController.createBooking,
+);
+router.get(
+  "/",
+  auth(USER_ROLE.attendee, USER_ROLE.organizer),
+  bookingController.getUserBookings,
+);
+router.patch(
+  "/:id/cancel",
+  auth(USER_ROLE.attendee, USER_ROLE.organizer),
+  bookingController.cancelBooking,
+);
 
 export const bookingRouter = router;
