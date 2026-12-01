@@ -7,21 +7,33 @@ import type { createEventSchema, updateEventSchema } from "./event.validation";
 type CreatePayload = z.infer<typeof createEventSchema>;
 type UpdatePayload = z.infer<typeof updateEventSchema>;
 
-const createEventIntoDB = async (payload: CreatePayload, organizerId: number) => {
-  const { title, description, category, date, location, total_seats, price } = payload;
+const createEventIntoDB = async (
+  payload: CreatePayload,
+  organizerId: number,
+) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
   const result = await pool.query<IEvent>(
     `INSERT INTO events
        (title, description, category, date, location, total_seats, available_seats, price, organizer_id)
      VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
      RETURNING *`,
-    [title, description, category, date, location, total_seats, price, organizerId],
+    [
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      price,
+      organizerId,
+    ],
   );
   return result.rows[0]!;
 };
 
 const getAllEventsFromDB = async (search?: string) => {
   if (search) {
-    // Escape LIKE wildcards so the search term is matched literally
     const pattern = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
     const result = await pool.query<IEvent>(
       `SELECT * FROM events
@@ -39,25 +51,38 @@ const getAllEventsFromDB = async (search?: string) => {
 
 const getSingleEventFromDB = async (id: number) => {
   const result = await pool.query(
-    `SELECT e.*, u.name AS org_name, u.email AS org_email
-     FROM events e
-     JOIN users u ON u.id = e.organizer_id
-     WHERE e.id = $1`,
+    `SELECT
+    events.*,
+    json_build_object(
+        'id', users.id,
+        'name', users.name,
+        'email', users.email
+      ) AS organizer
+      FROM events
+      JOIN users
+          ON users.id = events.organizer_id
+      WHERE events.id = $1;`,
     [id],
   );
   const row = result.rows[0];
+  
   if (!row) throw new AppError(404, "Event not found");
 
-  const { org_name, org_email, ...event } = row;
+  const { organizer, created_at, updated_at, ...event } = row;
   return {
     ...event,
-    organizer: { id: event.organizer_id, name: org_name, email: org_email },
+    organizer,
+    created_at,
+    updated_at,
   };
 };
 
 //* Checks existence (404) and ownership (403)
 const findOwnedEvent = async (id: number, userId: number) => {
-  const result = await pool.query<IEvent>(`SELECT * FROM events WHERE id = $1`, [id]);
+  const result = await pool.query<IEvent>(
+    `SELECT * FROM events WHERE id = $1`,
+    [id],
+  );
   const event = result.rows[0];
   if (!event) throw new AppError(404, "Event not found");
   if (event.organizer_id !== userId) {
@@ -75,7 +100,11 @@ const getConfirmedTickets = async (eventId: number) => {
   return Number(result.rows[0]?.sold ?? 0);
 };
 
-const updateEventInDB = async (id: number, userId: number, payload: UpdatePayload) => {
+const updateEventInDB = async (
+  id: number,
+  userId: number,
+  payload: UpdatePayload,
+) => {
   await findOwnedEvent(id, userId);
 
   const columns: string[] = [];
@@ -91,7 +120,10 @@ const updateEventInDB = async (id: number, userId: number, payload: UpdatePayloa
     const sold = await getConfirmedTickets(id);
     const available = payload.total_seats - sold;
     if (available < 0) {
-      throw new AppError(400, "total_seats cannot be lower than the number of tickets already sold");
+      throw new AppError(
+        400,
+        "total_seats cannot be lower than the number of tickets already sold",
+      );
     }
     values.push(available);
     columns.push(`available_seats = $${values.length}`);
@@ -120,7 +152,10 @@ const deleteEventFromDB = async (id: number, userId: number) => {
     [id],
   );
   if (result.rowCount === 0) {
-    throw new AppError(400, "Cannot delete an event that has confirmed bookings");
+    throw new AppError(
+      400,
+      "Cannot delete an event that has confirmed bookings",
+    );
   }
 };
 

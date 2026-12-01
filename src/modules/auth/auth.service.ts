@@ -3,6 +3,7 @@ import jwt, { type SignOptions } from "jsonwebtoken";
 import { pool } from "../../config/db";
 import config from "../../config/env";
 import type { IUser, TLogin } from "../../types";
+import AppError from "../../utils/AppError";
 
 const createUserIntoDB = async (payload: IUser) => {
   const { name, email, password, role } = payload;
@@ -11,10 +12,11 @@ const createUserIntoDB = async (payload: IUser) => {
   const result = await pool.query(
     `INSERT INTO users (name, email, password, role)
        VALUES ($1, $2, $3, COALESCE($4, 'attendee'))
-       RETURNING id, name, email, role, created_at, updated_at`,
+       RETURNING *`,
     [name, email, hashedPassword, role ?? null],
   );
-  return result.rows[0];
+  delete result.rows[0].password;
+  return result;
 };
 
 const loginUserIntoDB = async (payload: TLogin) => {
@@ -25,14 +27,11 @@ const loginUserIntoDB = async (payload: TLogin) => {
   ]);
   const user = result.rows[0];
   if (!user) {
-    throw new Error("Invalid Credentials!");
+   throw new AppError(401, "Invalid Credentials!", "credentials");
   }
   const matchedPassword = await bcrypt.compare(password, user.password);
   if (!matchedPassword) {
-    throw new Error("Invalid Credentials!");
-  }
-  if (!user.is_active) {
-    throw new Error("Access Denied!");
+   throw new AppError(401, "Invalid Credentials!", "credentials");
   }
 
   const jwtPayload = {

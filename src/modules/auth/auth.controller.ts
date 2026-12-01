@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse";
 import { authService } from "./auth.service";
 import type { SignupInput } from "./auth.validator";
@@ -35,7 +35,7 @@ const createdUser = async (req: Request, res: Response) => {
     sendResponse(res, {
       statusCode: 201,
       success: true,
-      message: "User created",
+      message: "User registered successfully",
       data: result.rows[0],
     });
   } catch (error: any) {
@@ -57,7 +57,7 @@ const createdUser = async (req: Request, res: Response) => {
   }
 };
 
-const loginUser = async (req: Request, res: Response) => {
+const loginUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { email, password } = req.body;
 
@@ -74,16 +74,11 @@ const loginUser = async (req: Request, res: Response) => {
     sendResponse(res, {
       statusCode: 200,
       success: true,
-      message: "User Logged In Successfully",
+      message: "Login successful",
       data: result,
     });
   } catch (error: any) {
-    sendResponse(res, {
-      statusCode: 500,
-      success: false,
-      message: error?.message,
-      errors: [{ field: "unknown", message: error?.message }],
-    });
+    next(error);
   }
 };
 

@@ -9,7 +9,10 @@ const auth = (...roles: Role[]) => {
     try {
       //* Check if token exists (accepts "Bearer <token>" or the raw token)
       const header = req.headers.authorization;
-      const token = header?.startsWith("Bearer ") ? header.slice(7) : header;
+      console.log("headerrrrrrrrrrrrrrrrrrrrrrrrrrr" , header)
+     const token = req.headers.authorization?.split(" ")[1];
+      console.log("token" , token)
+
       if (!token) {
         return res.status(401).json({
           success: false,
