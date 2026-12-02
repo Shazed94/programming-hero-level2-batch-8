@@ -15,7 +15,7 @@ const createBookingIntoDB = async (payload: CreatePayload, userId: number) => {
   if (!event) throw new AppError(404, "Event not found");
 
   if (event.organizer_id === userId) {
-    throw new AppError(403, "Cannot book your own event");
+    throw new AppError(403, "Organizer booking own event");
   }
 
   if (new Date(event.date).getTime() <= Date.now()) {
@@ -29,7 +29,7 @@ const createBookingIntoDB = async (payload: CreatePayload, userId: number) => {
   await pool.query(
     `UPDATE events
      SET available_seats = available_seats - $1,
-         updated_at = NOW()
+     updated_at = NOW()
      WHERE id = $2`,
     [tickets_booked, event_id],
   );
@@ -47,9 +47,16 @@ const createBookingIntoDB = async (payload: CreatePayload, userId: number) => {
 
 const getUserBookingsFromDB = async (userId: number) => {
   const result = await pool.query(
-    `SELECT b.id, b.tickets_booked, b.total_price, b.status, b.created_at,
-            e.id AS event_id, e.title AS event_title, e.date AS event_date,
-            e.location AS event_location
+    `SELECT 
+        b.id, 
+        b.tickets_booked, 
+        b.total_price, 
+        b.status, 
+        b.created_at,
+        e.id AS event_id,
+        e.title AS event_title,
+        e.date AS event_date,
+        e.location AS event_location
      FROM bookings b
      JOIN events e ON e.id = b.event_id
      WHERE b.attendee_id = $1
@@ -73,24 +80,27 @@ const getUserBookingsFromDB = async (userId: number) => {
 };
 
 const cancelBookingInDB = async (bookingId: number, userId: number) => {
-  // One statement: cancels the booking and returns its seats, only if it is the user's, still confirmed, and the event has not started
+  
   const result = await pool.query<IBooking>(
-    `WITH cancelled AS (
-       UPDATE bookings b
-       SET status = 'cancelled', updated_at = NOW()
-       FROM events e
-       WHERE b.id = $1 AND b.attendee_id = $2 AND b.status = 'confirmed'
-         AND e.id = b.event_id AND e.date > NOW()
-       RETURNING b.*
-     ),
-     restored AS (
-       UPDATE events e
-       SET available_seats = e.available_seats + c.tickets_booked, updated_at = NOW()
-       FROM cancelled c
-       WHERE e.id = c.event_id
-       RETURNING e.id
-     )
-     SELECT * FROM cancelled`,
+    ` WITH cancelled AS (
+      UPDATE bookings
+      SET status = 'cancelled',
+        updated_at = NOW()
+      WHERE id = $1
+        AND attendee_id = $2
+        AND status = 'confirmed'
+        AND event_id IN (
+          SELECT id FROM events
+          WHERE date > NOW()
+        )
+      RETURNING *
+    )
+      UPDATE events
+      SET available_seats = events.available_seats + cancelled.tickets_booked,
+          updated_at = NOW()
+      FROM cancelled
+      WHERE events.id = cancelled.event_id
+      RETURNING cancelled.*;`,
     [bookingId, userId],
   );
   if (result.rows[0]) return result.rows[0];

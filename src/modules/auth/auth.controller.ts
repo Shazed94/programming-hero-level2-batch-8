@@ -39,7 +39,6 @@ const createdUser = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
-
     if (error.code === "23505") {
       return sendResponse(res, {
         statusCode: 409,
@@ -58,16 +57,6 @@ const createdUser = async (req: Request, res: Response) => {
 
 const loginUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return sendResponse(res, {
-        statusCode: 400,
-        success: false,
-        message: "Email and password are required",
-      });
-    }
-
     const result = await authService.loginUserIntoDB(req.body);
 
     sendResponse(res, {

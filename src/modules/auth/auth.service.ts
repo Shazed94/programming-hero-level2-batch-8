@@ -25,13 +25,17 @@ const loginUserIntoDB = async (payload: TLogin) => {
   const result = await pool.query(`SELECT * FROM users WHERE email=$1`, [
     email,
   ]);
+
+  if (!email || !password) {
+    throw new AppError(400, "validation failure", "credentials");
+  }
   const user = result.rows[0];
   if (!user) {
-   throw new AppError(401, "Invalid Credentials!", "credentials");
+    throw new AppError(401, "invalid email or password", "credentials");
   }
   const matchedPassword = await bcrypt.compare(password, user.password);
   if (!matchedPassword) {
-   throw new AppError(401, "Invalid Credentials!", "credentials");
+    throw new AppError(401, "invalid email or password", "credentials");
   }
 
   const jwtPayload = {

@@ -84,6 +84,8 @@ const findOwnedEvent = async (id: number, userId: number) => {
     [id],
   );
   const event = result.rows[0];
+  console.log(event);
+  console.log(userId);
   if (!event) throw new AppError(404, "Event not found");
   if (event.organizer_id !== userId) {
     throw new AppError(403, "You can only modify your own events");
