@@ -1,7 +1,6 @@
 import type { z } from "zod";
 import AppError from "./AppError";
 
-//* Accepts the raw route param (string | string[] | undefined in Express types)
 const parseId = (id: unknown): number => {
   const parsedId = Number(id);
 
@@ -21,7 +20,6 @@ const validate = <T extends z.ZodType>(schema: T, data: unknown): z.output<T> =>
 
   return result.data;
 };
-
 
 export { parseId, validate };
 

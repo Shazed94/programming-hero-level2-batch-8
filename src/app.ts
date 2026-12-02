@@ -28,7 +28,6 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/events", eventRouter);
 app.use("/api/v1/bookings", bookingRouter);
 
-// app.use(notFoundHandler);
 app.use(globalErrorHandler);
 
 export default app;
