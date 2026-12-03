@@ -2,14 +2,6 @@
 
 EventHive is a REST API for an event booking platform. Organizers publish events with a limited number of seats, and attendees book tickets for them. The API handles signup and login with JWT authentication, event management, seat-aware booking, and cancellation.
 
-## Links
-
-| Resource | URL |
-| --- | --- |
-| GitHub repository | https://github.com/Shazed94/programming-hero-level2-batch-8 |
-| Live deployment | https://eventhive-flame-eta.vercel.app/ |
-| Interview video | _Add link before submission_ |
-
 ## Tech Stack
 
 - **Runtime:** Node.js with TypeScript (ESM)
@@ -79,7 +71,6 @@ src/
 PORT=5000
 DATABASE_URL=postgresql://<username>:<password>@<host>:<port>/<database>?sslmode=require
 JWT_SECRET=your_super_secret_jwt_key
-
 JWT_EXPIRES_IN=1h
 ```
 
@@ -406,6 +397,14 @@ Bookings can only be cancelled before the event starts.
 ## Error Handling
 
 Errors thrown by the app are returned in the standard error shape. Validation errors come from Zod and report the first failing rule. Unexpected errors return `500`.
+
+## Links
+
+| Resource | URL |
+| --- | --- |
+| GitHub repository | https://github.com/Shazed94/programming-hero-level2-batch-8 |
+| Live deployment | https://eventhive-flame-eta.vercel.app/ |
+| Interview video | https://drive.google.com/drive/folders/1F3NCGtHDkEftE9AEt-M5lbXaSC_lvHh6?usp=sharing |
 
 ## Deployment
 
