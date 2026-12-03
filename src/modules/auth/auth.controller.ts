@@ -8,7 +8,7 @@ const createdUser = async (req: Request, res: Response) => {
     const { name, email, password, role } = req.body;
     const payload: SignupInput = { name, email, password, role };
 
-    if (!name || !email || !password || !role) {
+    if (!name || !email || !password) {
       return sendResponse(res, {
         statusCode: 400,
         success: false,
