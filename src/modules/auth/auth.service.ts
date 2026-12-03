@@ -38,6 +38,7 @@ const loginUserIntoDB = async (payload: TLogin) => {
     throw new AppError(401, "invalid email or password", "credentials");
   }
 
+  delete user.password;
   const jwtPayload = {
     id: user.id,
     role: user.role,
